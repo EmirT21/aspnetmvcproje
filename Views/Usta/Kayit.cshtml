@@ -1,0 +1,230 @@
+﻿@model HizmetKapinizda.Models.UstaRegisterViewModel
+@{
+    ViewData["Title"] = "Usta Kayıt Ol";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="max-w-4xl mx-auto mt-10 p-8 bg-white shadow-xl rounded-xl">
+    <h2 class="text-3xl font-bold mb-6 text-center text-blue-700">Usta Kayıt Ol</h2>
+
+    <!-- Step indicators -->
+    <div class="flex justify-between mb-6">
+        <div class="step w-1/6 text-center font-semibold text-gray-500" id="stepIndicator1">1. Kişisel</div>
+        <div class="step w-1/6 text-center font-semibold text-gray-500" id="stepIndicator2">2. Şifre</div>
+        <div class="step w-1/6 text-center font-semibold text-gray-500" id="stepIndicator3">3. Adres</div>
+        <div class="step w-1/6 text-center font-semibold text-gray-500" id="stepIndicator4">4. Kategori</div>
+        <div class="step w-1/6 text-center font-semibold text-gray-500" id="stepIndicator5">5. Doğrulama</div>
+    </div>
+
+    <form id="registerForm">
+        <!-- Step 1: Kişisel Bilgiler -->
+        <div class="step-content" id="step1">
+            <div class="mb-4">
+                <label class="block font-semibold">Ad Soyad <span class="text-red-500">*</span></label>
+                <input type="text" id="fullName" class="w-full border p-2 rounded" placeholder="Ad Soyad">
+            </div>
+            <div class="mb-4">
+                <label class="block font-semibold">E-posta <span class="text-red-500">*</span></label>
+                <input type="email" id="email" class="w-full border p-2 rounded" placeholder="ornek@eposta.com">
+            </div>
+            <div class="mb-4">
+                <label class="block font-semibold">Telefon <span class="text-red-500">*</span></label>
+                <div class="flex items-center">
+                    <span class="inline-flex items-center px-3 bg-gray-200 rounded-l">
+                        <img src="https://flagcdn.com/16x12/tr.png" alt="TR">
+                        <span class="ml-1">+90</span>
+                    </span>
+                    <input type="tel" id="phone" class="w-full border p-2 rounded-r" placeholder="5XX XXX XX XX">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" id="kvkk" class="mr-2">
+                    <span>KVKK ve <a href="/politikalar" class="text-blue-600 underline">Politika</a> onaylıyorum</span>
+                </label>
+            </div>
+            <button type="button" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" onclick="nextStep(1)">İleri <i class="fa fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- Step 2: Şifre -->
+        <div class="step-content hidden" id="step2">
+            <div class="mb-4">
+                <label class="block font-semibold">Şifre <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <input type="password" id="password" class="w-full border p-2 rounded" placeholder="Şifre">
+                    <i class="fa fa-eye absolute right-3 top-3 cursor-pointer" onclick="togglePassword('password', this)"></i>
+                </div>
+                <div class="mt-2" id="passwordStrength"></div>
+            </div>
+            <div class="mb-4">
+                <label class="block font-semibold">Şifre Tekrar <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <input type="password" id="passwordConfirm" class="w-full border p-2 rounded" placeholder="Şifre Tekrar">
+                    <i class="fa fa-eye absolute right-3 top-3 cursor-pointer" onclick="togglePassword('passwordConfirm', this)"></i>
+                </div>
+            </div>
+            <button type="button" class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500 mr-2" onclick="prevStep(2)"><i class="fa fa-arrow-left mr-2"></i>Geri</button>
+            <button type="button" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" onclick="nextStep(2)">İleri <i class="fa fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- Step 3: Adres -->
+        <div class="step-content hidden" id="step3">
+            <div class="mb-4">
+                <label class="block font-semibold">İl <span class="text-red-500">*</span></label>
+                <select id="il" class="w-full border p-2 rounded">
+                    <option value="">Seçiniz</option>
+                    <option value="İstanbul">İstanbul</option>
+                    <option value="Ankara">Ankara</option>
+                    <option value="İzmir">İzmir</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block font-semibold">İlçe <span class="text-red-500">*</span></label>
+                <select id="ilce" class="w-full border p-2 rounded">
+                    <option value="">Önce il seçiniz</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block font-semibold">Adres <span class="text-red-500">*</span></label>
+                <textarea id="adres" class="w-full border p-2 rounded" placeholder="Adresinizi giriniz"></textarea>
+            </div>
+            <button type="button" class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500 mr-2" onclick="prevStep(3)"><i class="fa fa-arrow-left mr-2"></i>Geri</button>
+            <button type="button" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" onclick="nextStep(3)">İleri <i class="fa fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- Step 4: Kategori -->
+        <div class="step-content hidden" id="step4">
+            <label class="block font-semibold mb-2">Elektrik Kategorileri <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-2 gap-4">
+                <label class="inline-flex items-center border p-2 rounded cursor-pointer hover:bg-gray-100">
+                    <input type="checkbox" class="kategori mr-2" value="Aydınlatma"> <i class="fa fa-lightbulb mr-2"></i> Aydınlatma
+                </label>
+                <label class="inline-flex items-center border p-2 rounded cursor-pointer hover:bg-gray-100">
+                    <input type="checkbox" class="kategori mr-2" value="Priz"> <i class="fa fa-plug mr-2"></i> Priz
+                </label>
+                <label class="inline-flex items-center border p-2 rounded cursor-pointer hover:bg-gray-100">
+                    <input type="checkbox" class="kategori mr-2" value="Sigorta"> <i class="fa fa-bolt mr-2"></i> Sigorta
+                </label>
+                <label class="inline-flex items-center border p-2 rounded cursor-pointer hover:bg-gray-100">
+                    <input type="checkbox" class="kategori mr-2" value="Kamera"> <i class="fa fa-camera mr-2"></i> Kamera
+                </label>
+            </div>
+            <button type="button" class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500 mr-2" onclick="prevStep(4)"><i class="fa fa-arrow-left mr-2"></i>Geri</button>
+            <button type="button" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" onclick="nextStep(4)">İleri <i class="fa fa-arrow-right ml-2"></i></button>
+        </div>
+
+        <!-- Step 5: SMS Doğrulama -->
+        <div class="step-content hidden" id="step5">
+            <div class="mb-4">
+                <label class="block font-semibold">Telefonunuza gelen kodu girin <span class="text-red-500">*</span></label>
+                <input type="text" id="smsCode" class="w-full border p-2 rounded" placeholder="123456">
+                <button type="button" class="mt-2 text-blue-600 underline" onclick="sendSMS()">Kodu Gönder</button>
+            </div>
+            <button type="button" class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500 mr-2" onclick="prevStep(5)"><i class="fa fa-arrow-left mr-2"></i>Geri</button>
+            <button type="button" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700" onclick="submitForm()">Kaydı Tamamla <i class="fa fa-check ml-2"></i></button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let currentStep = 1;
+
+    // Step geçiş fonksiyonları
+    function nextStep(step) {
+        if(!validateStep(step)) return;
+        document.getElementById(`step${step}`).classList.add('hidden');
+        currentStep = step +1;
+        document.getElementById(`step${currentStep}`).classList.remove('hidden');
+        updateStepIndicators();
+    }
+    function prevStep(step) {
+        document.getElementById(`step${step}`).classList.add('hidden');
+        currentStep = step -1;
+        document.getElementById(`step${currentStep}`).classList.remove('hidden');
+        updateStepIndicators();
+    }
+    function updateStepIndicators(){
+        for(let i=1;i<=5;i++){
+            const el=document.getElementById(`stepIndicator${i}`);
+            el.classList.remove('text-blue-700','font-bold');
+            if(i===currentStep) el.classList.add('text-blue-700','font-bold');
+        }
+    }
+
+    // Şifre göster/gizle
+    function togglePassword(id, icon){
+        const input = document.getElementById(id);
+        if(input.type==='password'){
+            input.type='text';
+            icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash');
+        } else {
+            input.type='password';
+            icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye');
+        }
+    }
+
+    // Step validation
+    function validateStep(step){
+        if(step===1){
+            if(!document.getElementById('fullName').value){
+                Swal.fire('Hata','Ad Soyad boş olamaz','error'); return false;
+            }
+            if(!document.getElementById('email').value){
+                Swal.fire('Hata','E-posta boş olamaz','error'); return false;
+            }
+            if(!document.getElementById('phone').value){
+                Swal.fire('Hata','Telefon boş olamaz','error'); return false;
+            }
+            if(!document.getElementById('kvkk').checked){
+                Swal.fire('Hata','KVKK ve Politika onayı gerekli','error'); return false;
+            }
+        }
+        if(step===2){
+            const pw=document.getElementById('password').value;
+            const pwc=document.getElementById('passwordConfirm').value;
+            if(!pw){ Swal.fire('Hata','Şifre boş olamaz','error'); return false;}
+            if(pw!==pwc){ Swal.fire('Hata','Şifreler eşleşmiyor','error'); return false;}
+        }
+        if(step===3){
+            if(!document.getElementById('il').value){ Swal.fire('Hata','İl seçiniz','error'); return false;}
+            if(!document.getElementById('ilce').value){ Swal.fire('Hata','İlçe seçiniz','error'); return false;}
+            if(!document.getElementById('adres').value){ Swal.fire('Hata','Adres boş olamaz','error'); return false;}
+        }
+        if(step===4){
+            const checked = document.querySelectorAll('.kategori:checked').length;
+            if(checked===0){ Swal.fire('Hata','En az bir kategori seçiniz','error'); return false;}
+        }
+        if(step===5){
+            if(!document.getElementById('smsCode').value){ Swal.fire('Hata','SMS kodunu giriniz','error'); return false;}
+        }
+        return true;
+    }
+
+    // Dummy SMS gönderimi
+    function sendSMS(){
+        Swal.fire('Bilgi','SMS kodu gönderildi (örnek)','info');
+    }
+
+    // Form submit
+    function submitForm(){
+        if(!validateStep(5)) return;
+
+        // Burada Ajax veya form submit ile backend'e göndereceğiz
+        Swal.fire('Başarılı','Kayıt tamamlandı','success').then(()=>{
+            window.location.href='/Usta/Welcome?name='+encodeURIComponent(document.getElementById('fullName').value);
+        });
+    }
+
+    // İl-İlçe bağımlılığı
+    document.getElementById('il').addEventListener('change',function(){
+        const il=this.value;
+        const ilceSelect=document.getElementById('ilce');
+        ilceSelect.innerHTML='<option value="">Seçiniz</option>';
+        if(il==='İstanbul') ilceSelect.innerHTML+='<option value="Kadıköy">Kadıköy</option><option value="Beşiktaş">Beşiktaş</option>';
+        if(il==='Ankara') ilceSelect.innerHTML+='<option value="Çankaya">Çankaya</option><option value="Keçiören">Keçiören</option>';
+        if(il==='İzmir') ilceSelect.innerHTML+='<option value="Konak">Konak</option><option value="Karşıyaka">Karşıyaka</option>';
+    });
+</script>
